@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毛毛美食小館 🍳</title>
+<style>
+:root{
+  --bg:#1a1410; --card:#262019; --card2:#2f2820; --accent:#f5a623; --accent2:#e8590c;
+  --text:#f3ead9; --dim:#a89a82; --green:#7fb069;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{padding:28px 20px 16px;text-align:center;background:linear-gradient(160deg,#2a1f14,#1a1410)}
+h1{font-size:26px;letter-spacing:2px}
+h1 span{color:var(--accent)}
+.sub{color:var(--dim);font-size:13px;margin-top:6px}
+.stats{display:flex;justify-content:center;gap:18px;margin-top:14px}
+.stats div{font-size:12px;color:var(--dim)}
+.stats b{color:var(--accent);font-size:18px;display:block}
+.search{margin:14px auto 0;max-width:420px;padding:0 20px}
+.search input{width:100%;padding:11px 16px;border-radius:24px;border:1px solid #4a3d2a;background:var(--card);color:var(--text);font-size:15px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.filters{padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{padding:7px 14px;border-radius:18px;border:1px solid #4a3d2a;background:var(--card);color:var(--dim);font-size:13px;cursor:pointer;transition:.2s}
+.chip.on{background:var(--accent);color:#1a1410;border-color:var(--accent);font-weight:600}
+.chip.group-label{border:none;background:none;color:var(--accent);font-weight:700;padding:7px 4px;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:8px 16px 90px;max-width:860px;margin:0 auto}
+.card{background:var(--card);border:1px solid #3a3020;border-radius:16px;padding:16px 14px;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.card:active{transform:scale(.97)}
+.card .big{font-size:34px}
+.card h3{font-size:15px;margin:8px 0 6px;line-height:1.35}
+.card p{font-size:12px;color:var(--dim);line-height:1.5}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:10px;padding:3px 8px;border-radius:10px;background:#3a3020;color:var(--dim)}
+.tag.hot{background:#4a2c14;color:var(--accent)}
+.new-badge{position:absolute;top:10px;right:10px;background:var(--accent2);color:#fff;font-size:10px;padding:2px 8px;border-radius:10px}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:40px}
+.fab{position:fixed;bottom:22px;right:18px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;font-size:26px;cursor:pointer;box-shadow:0 4px 18px rgba(232,89,12,.4);transition:.2s}
+.fab:active{transform:scale(.9)}
+.spin{animation:spin .7s ease}
+@keyframes spin{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.2)}to{transform:rotate(360deg) scale(1)}}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card2);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:24px 22px 34px;max-height:80vh;overflow-y:auto}
+.sheet h2{font-size:20px;color:var(--accent)}
+.sheet .row{margin-top:14px;font-size:14px;line-height:1.7;color:var(--text)}
+.sheet .lbl{color:var(--accent);font-weight:700;margin-right:8px}
+.sheet .close{float:right;background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer}
+.pick-box{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+.pick-card{background:var(--card2);border-radius:22px;padding:36px 30px;text-align:center;max-width:320px;width:100%}
+.pick-card .emoji{font-size:52px}
+.pick-card h2{font-size:22px;color:var(--accent);margin:12px 0 8px}
+.pick-card p{color:var(--dim);font-size:14px}
+.pick-card button{margin-top:20px;background:var(--card);border:1px solid #4a3d2a;color:var(--text);padding:10px 22px;border-radius:20px;font-size:14px;cursor:pointer}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(26,20,16,.92);backdrop-filter:blur(8px);padding:10px;text-align:center;font-size:11px;color:var(--dim);border-top:1px solid #3a3020}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍳 毛毛美食小館 <span>·</span> 菜譜工作台</h1>
+  <div class="sub">Em 專屬 · 資料同步自堅果雲菜譜庫</div>
+  <div class="stats">
+    <div><b id="stat-total">0</b>道菜譜</div>
+    <div><b id="stat-cuisine">0</b>個菜系</div>
+    <div><b id="stat-lazy">0</b>道懶人菜</div>
+  </div>
+  <div class="search"><input id="q" placeholder="🔍 搵菜譜：雞翅 / 泰式 / 焗…"></div>
+</header>
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+<button class="fab" id="fab" title="今晚食乜好">🎲</button>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="pick-box" id="pickbox"><div class="pick-card" id="pickcard"></div></div>
+<footer>🧑‍🍳 毛毛整 · 資料來自 Em 嘅堅果雲美食菜譜庫 · 每加新菜會更新</footer>
+<script>
+const R = [{"n": "打抛饭", "c": "泰式", "i": "鸡肉", "m": ["快手菜", "盖饭"], "s": [], "d": "罗勒碎炒肉碎盖饭", "t": "2026-06-24"}, {"n": "泰式万能酸辣汁", "c": "泰式", "i": "酱汁", "m": ["凉拌"], "s": [], "d": "万能蘸酱，海鲜水果皆配", "t": "2026-06-27"}, {"n": "泰式虾饼", "c": "泰式", "i": "虾滑", "m": ["煎炒", "小吃"], "s": [], "d": "虾滑煎饼，外脆内弹", "t": "2026-06-27"}, {"n": "酸辣泰式捞汁蔬菜", "c": "泰式", "i": "蔬菜·虾仁", "m": ["凉拌"], "s": ["减脂餐"], "d": "冰爽减脂凉菜", "t": "2026-06-27"}, {"n": "10款泰式酱料", "c": "泰式", "i": "酱料", "m": ["凉拌"], "s": [], "d": "10种泰式酱料配方合集", "t": "2026-06-27"}, {"n": "港式三宝", "c": "港式", "i": "鱼蛋·萝卜·鱿鱼", "m": ["小吃"], "s": [], "d": "鱼蛋、萝卜、鱿鱼", "t": "2026-06-27"}, {"n": "港式椒盐猪排", "c": "港式", "i": "猪肉", "m": ["煎炒"], "s": [], "d": "椒盐煎猪排", "t": "2026-06-24"}, {"n": "火腿通心粉套餐", "c": "港式", "i": "猪肉", "m": ["面食"], "s": ["早餐"], "d": "茶餐厅经典早餐", "t": "2026-06-24"}, {"n": "番茄鸡排焗饭", "c": "港式", "i": "鸡排", "m": ["炖焗", "盖饭"], "s": [], "d": "番茄酱焗鸡排饭", "t": "2026-06-27"}, {"n": "蟹柳花蛋盖饭", "c": "港式", "i": "蟹柳·鸡蛋", "m": ["盖饭"], "s": [], "d": "蟹柳皮蛋拌饭", "t": "2026-06-24"}, {"n": "青花椒炒鸡", "c": "川菜", "i": "鸡肉", "m": ["快手菜", "煎炒"], "s": [], "d": "青花椒快炒鸡件", "t": "2026-06-27"}, {"n": "青花椒番茄炖鸡", "c": "川菜", "i": "鸡肉·番茄", "m": ["炖焗"], "s": [], "d": "番茄炖鸡，酸辣开胃", "t": "2026-06-25"}, {"n": "青花椒鸡翅", "c": "川菜", "i": "鸡翅", "m": ["煎炒"], "s": ["年菜宴客"], "d": "煎鸡翅配青花椒", "t": "2026-01-14"}, {"n": "椒麻杏鲍菇", "c": "川菜", "i": "杏鲍菇", "m": ["凉拌"], "s": [], "d": "川式青酱凉拌杏鲍菇", "t": "2026-06-27"}, {"n": "潮汕饺子", "c": "潮汕", "i": "鱼皮饺", "m": ["快手菜", "小吃"], "s": ["早餐"], "d": "鱼皮饺子，鲜甜快手", "t": "2026-06-27"}, {"n": "麻酱黄瓜蟹柳", "c": "其他", "i": "黄瓜·蟹柳", "m": ["凉拌"], "s": [], "d": "麻酱凉拌，开胃小菜", "t": "2026-06-27"}, {"n": "无油柠檬鸡排", "c": "其他", "i": "鸡肉", "m": ["煎炒"], "s": ["减脂餐"], "d": "无油煎鸡腿，配柠檬汁", "t": "2026-06-27"}, {"n": "照烧黑椒鸡腿饭", "c": "其他", "i": "鸡肉", "m": ["快手菜", "盖饭"], "s": [], "d": "黑椒酱汁鸡腿盖饭", "t": "2026-06-27"}, {"n": "无油无水椒盐蒸鸡腿", "c": "其他", "i": "鸡肉", "m": ["蒸"], "s": ["减脂餐"], "d": "无油蒸鸡腿，椒盐味", "t": "2026-06-27"}, {"n": "电饭煲盐葱滑鸡饭", "c": "其他", "i": "鸡肉", "m": ["盖饭"], "s": [], "d": "盐葱酱鸡腿盖饭，电饭煲料理", "t": "2026-10-10"}, {"n": "9款鸡翅吃法", "c": "合集", "i": "鸡翅", "m": ["烤空气炸锅"], "s": ["懒人"], "d": "9种口味鸡翅合集", "t": "2026-10-07"}, {"n": "薄荷辣鸡翅", "c": "其他", "i": "鸡翅", "m": ["煎炒"], "s": [], "d": "香辣清凉，薄荷配鸡翅", "t": "2026-10-13"}, {"n": "花椒烤鸡翅", "c": "其他", "i": "鸡翅", "m": ["烤空气炸锅"], "s": ["懒人"], "d": "空气炸锅烤鸡翅，外焦里嫩", "t": "2026-10-18"}, {"n": "脆皮水煎鸡翅", "c": "其他", "i": "鸡翅", "m": ["煎炒"], "s": ["懒人"], "d": "无油水煎法，外脆内嫩", "t": "2026-11-13"}, {"n": "微波炉和风蟹柳带子炊饭", "c": "日式", "i": "带子·蟹柳", "m": ["微波炉"], "s": ["懒人"], "d": "微波炉10分钟炊饭", "t": "2026-11-13"}, {"n": "薯片芝士虾球", "c": "其他", "i": "虾滑", "m": ["烤空气炸锅"], "s": ["懒人"], "d": "薯片碎裹虾球", "t": "2026-06-27"}, {"n": "素烤杏鲍菇", "c": "其他", "i": "杏鲍菇", "m": ["烤空气炸锅"], "s": ["减脂餐"], "d": "素烤杏鲍菇", "t": "2026-06-27"}, {"n": "虾滑宽面", "c": "其他", "i": "虾滑", "m": ["面食", "快手菜"], "s": [], "d": "虾滑宽面", "t": "2026-06-27"}, {"n": "虾滑水扯面", "c": "其他", "i": "虾滑", "m": ["面食"], "s": ["懒人"], "d": "虾滑水扯面", "t": "2026-07-14"}, {"n": "酱香鸡蛋拌饭", "c": "其他", "i": "鸡蛋", "m": ["快手菜", "盖饭"], "s": [], "d": "酱香鸡蛋拌饭", "t": "2026-06-27"}, {"n": "胡椒砂锅鸡", "c": "港式", "i": "鸡肉", "m": ["炖焗"], "s": [], "d": "胡椒砂锅鸡", "t": "2026-06-27"}, {"n": "芝士滑蛋蟹柳卷饼", "c": "其他", "i": "蟹柳·鸡蛋", "m": ["煎炒"], "s": ["早餐"], "d": "芝士爆浆卷饼，10分钟早餐", "t": "2026-12-26"}];
+const CE = {"泰式": "🇹🇭", "港式": "🏙️", "川菜": "🌶️", "潮汕": "🥟", "日式": "🍱", "其他": "🍳", "合集": "📚"};
+let activeTags = new Set();
+const allTags = [];
+R.forEach(r => { r.m.forEach(m=>allTags.push(m)); (r.s||[]).forEach(s=>allTags.push(s)); r.c && allTags.push(r.c); });
+const tagCount = {};
+allTags.forEach(t=>tagCount[t]=(tagCount[t]||0)+1);
+const groups = {};
+R.forEach(r=>{ r.m.forEach(m=>(groups[m]=groups[m]||[]).push(t=>r.m.includes(m))); });
+
+// build filter chips
+const fdiv = document.getElementById('filters');
+const cats = {
+ '菜系': ['泰式','港式','川菜','潮汕','日式','合集'],
+ '做法': ['快手菜','盖饭','凉拌','煎炒','炖焗','烤空气炸锅','微波炉','蒸','面食','小吃'],
+ '場景': ['早餐','减脂餐','懒人','年菜宴客']
+};
+let html = '';
+for (const [g,tags] of Object.entries(cats)){
+  html += '<span class="chip group-label">'+g+'</span>';
+  tags.forEach(t=>{ html += '<span class="chip" data-t="'+t+'">'+t+' '+tagCount[t]+'</span>'; });
+}
+fdiv.innerHTML = html;
+fdiv.querySelectorAll('.chip[data-t]').forEach(ch=>{
+  ch.onclick = ()=>{
+    const t = ch.dataset.t;
+    if(activeTags.has(t)){activeTags.delete(t);ch.classList.remove('on');}
+    else{activeTags.add(t);ch.classList.add('on');}
+    render();
+  };
+});
+
+function match(r){
+  if(!activeTags.size) return true;
+  const fields = [r.c, ...r.m, ...(r.s||[]), r.i];
+  return [...activeTags].every(t=>fields.includes(t));
+}
+function render(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = R.filter(r=>{
+    if(!match(r)) return false;
+    if(q){
+      const hay = (r.n+r.d+r.c+r.i+r.m.join()).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const g = document.getElementById('grid');
+  g.innerHTML = list.length ? list.map((r,idx)=>{
+    const isNew = r.t >= '2026-11-01';
+    return '<div class="card" data-i="'+R.indexOf(r)+'">'
+      + (isNew?'<span class="new-badge">NEW</span>':'')
+      + '<div class="big">'+(CE[r.c]||'🍳')+'</div>'
+      + '<h3>'+r.n+'</h3><p>'+r.d+'</p>'
+      + '<div class="tags">'+r.m.slice(0,3).map(m=>'<span class="tag">'+m+'</span>').join('')+(r.s.length?'<span class="tag hot">'+r.s[0]+'</span>':'')+'</div>'
+      + '</div>';
+  }).join('') : '<div class="empty">冇搵到喎🥲 換個關鍵字試下？</div>';
+  g.querySelectorAll('.card').forEach(c=>c.onclick=()=>openSheet(R[c.dataset.i]));
+  document.getElementById('stat-total').textContent = R.length;
+  document.getElementById('stat-cuisine').textContent = new Set(R.map(r=>r.c)).size;
+  document.getElementById('stat-lazy').textContent = R.filter(r=>r.s.includes('懒人')).length;
+}
+document.getElementById('q').oninput = render;
+
+function openSheet(r){
+  const sh = document.getElementById('sheet');
+  sh.innerHTML = '<button class="close" onclick="document.getElementById(\'overlay\').style.display=\'none\'">✕</button>'
+    + '<div style="font-size:40px">'+(CE[r.c]||'🍳')+'</div>'
+    + '<h2>'+r.n+'</h2>'
+    + '<div class="row"><span class="lbl">菜系</span>'+(r.c||'—')+' ｜ <span class="lbl">主食材</span>'+r.i+'</div>'
+    + '<div class="row"><span class="lbl">簡介</span>'+r.d+'</div>'
+    + '<div class="row"><span class="lbl">做法</span>'+r.m.join('、')+'</div>'
+    + (r.s.length?'<div class="row"><span class="lbl">場景</span>'+r.s.join('、')+'</div>':'')
+    + '<div class="row"><span class="lbl">收錄日</span>'+r.t+'</div>'
+    + '<div class="row" style="color:var(--dim);font-size:12px;margin-top:18px">📖 詳細食材與步驟：開 Obsidian 美食菜譜筆記，或者話俾毛毛知，即刻幫你抽出嚟👀</div>';
+  document.getElementById('overlay').style.display='flex';
+}
+document.getElementById('overlay').onclick = e=>{ if(e.target.id==='overlay') e.target.style.display='none'; };
+
+// random picker
+document.getElementById('fab').onclick = ()=>{
+  const pb = document.getElementById('pickbox');
+  const fab = document.getElementById('fab');
+  fab.classList.add('spin');
+  let n = 0;
+  const iv = setInterval(()=>{
+    const r = R[Math.floor(Math.random()*R.length)];
+    document.getElementById('pickcard').innerHTML = '<div class="emoji">'+(CE[r.c]||'🍳')+'</div><h2>'+r.n+'</h2><p>'+r.d+'</p><p style="margin-top:6px;font-size:12px">…定係…🤔</p>';
+    if(++n>=8){
+      clearInterval(iv);
+      const final = R[Math.floor(Math.random()*R.length)];
+      document.getElementById('pickcard').innerHTML = '<div class="emoji">🎯</div><h2>'+final.n+'</h2><p>'+final.d+'</p><button onclick="document.getElementById(\'pickbox\').style.display=\'none\'">就食呢個！</button>';
+      fab.classList.remove('spin');
+    }
+  }, 110);
+  pb.style.display='flex';
+};
+document.getElementById('pickbox').onclick = e=>{ if(e.target.id==='pickbox') e.target.style.display='none'; };
+
+render();
+</script>
+</body>
+</html>
